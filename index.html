@@ -22,7 +22,6 @@
       <p>Download the latest customer releases. Verify downloads with the SHA-256 checksums included with each release.</p>
       <p id="status" class="muted" role="status">Loading releases…</p>
       <section id="releases" aria-label="Available releases"></section>
-      <p><a href="https://github.com/coneill1967/Oneillco-downloads/releases">View all releases on GitHub</a></p>
     </main>
     <script>
       const status = document.querySelector('#status');
@@ -56,10 +55,7 @@
             const article = document.createElement('article');
             article.className = 'release';
             const heading = document.createElement('h2');
-            const releaseLink = document.createElement('a');
-            releaseLink.href = release.html_url;
-            releaseLink.textContent = release.name || release.tag_name;
-            heading.append(releaseLink);
+            heading.textContent = release.name || release.tag_name;
             const date = document.createElement('p');
             date.className = 'muted';
             date.textContent = new Date(release.published_at).toLocaleDateString();
@@ -71,7 +67,7 @@
           }
         })
         .catch(error => {
-          status.textContent = 'Could not load releases right now. Please use the GitHub releases page below.';
+          status.textContent = 'Could not load releases right now. Please try again in a few minutes.';
           console.error(error);
         });
     </script>
