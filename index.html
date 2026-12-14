@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Download the latest Oneillco releases and verify package checksums.">
+    <title>Oneillco Downloads</title>
+    <style>
+      :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+      body { max-width: 860px; margin: 3rem auto; padding: 0 1.25rem; }
+      h1 { line-height: 1.15; }
+      .release { border-top: 1px solid #8886; padding: 1rem 0; }
+      .assets { display: flex; flex-wrap: wrap; gap: .75rem 1rem; padding-left: 1.25rem; }
+      a { color: #0969da; }
+      @media (prefers-color-scheme: dark) { a { color: #6ea8fe; } }
+      .muted { opacity: .75; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Oneillco Downloads</h1>
+      <p>Download the latest customer releases. Verify downloads with the SHA-256 checksums included with each release.</p>
+      <p id="status" class="muted" role="status">Loading releases…</p>
+      <section id="releases" aria-label="Available releases"></section>
+      <p><a href="https://github.com/coneill1967/Oneillco-downloads/releases">View all releases on GitHub</a></p>
+    </main>
+    <script>
+      const status = document.querySelector('#status');
+      const releases = document.querySelector('#releases');
+
+      function addAsset(list, asset) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = asset.browser_download_url;
+        link.textContent = asset.name;
+        link.setAttribute('download', '');
+        item.append(link, document.createTextNode(` (${(asset.size / 1048576).toFixed(1)} MB)`));
+        list.append(item);
+      }
+
+      fetch('https://api.github.com/repos/coneill1967/Oneillco-downloads/releases?per_page=20', {
+        headers: { Accept: 'application/vnd.github+json' }
+      })
+        .then(response => {
+          if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+          return response.json();
+        })
+        .then(items => {
+          const published = items.filter(release => !release.draft);
+          if (published.length === 0) {
+            status.textContent = 'No releases are available yet.';
+            return;
+          }
+          status.remove();
+          for (const release of published) {
+            const article = document.createElement('article');
+            article.className = 'release';
+            const heading = document.createElement('h2');
+            const releaseLink = document.createElement('a');
+            releaseLink.href = release.html_url;
+            releaseLink.textContent = release.name || release.tag_name;
+            heading.append(releaseLink);
+            const date = document.createElement('p');
+            date.className = 'muted';
+            date.textContent = new Date(release.published_at).toLocaleDateString();
+            const list = document.createElement('ul');
+            list.className = 'assets';
+            for (const asset of release.assets) addAsset(list, asset);
+            article.append(heading, date, list);
+            releases.append(article);
+          }
+        })
+        .catch(error => {
+          status.textContent = 'Could not load releases right now. Please use the GitHub releases page below.';
+          console.error(error);
+        });
+    </script>
+  </body>
+</html>
